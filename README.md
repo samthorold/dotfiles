@@ -3,10 +3,21 @@
 - Add the terminal app under System Settings → Privacy & Security → Developer Tools,
   then restart it and any agent session running in it. Otherwise `syspolicyd`
   (Gatekeeper/XProtect) scans every newly linked executable on first launch, and
-  `cargo test` relinks its test binaries on every rebuild: each run after an edit can
+  `cargo test` (or `go test`) relinks its test binaries on every rebuild: each run after an edit can
   wait tens of seconds to minutes before tests that take seconds. The tell is a test
   binary reporting `finished in 0.07s` after a long wait, with `syspolicyd` high in
   `ps -Ao pcpu,comm -r`.
+- Docker runs in Colima (no Docker Desktop login): `brew install colima docker docker-compose`,
+  add `"cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"]` to
+  `~/.docker/config.json`, then `colima start --memory 4 --cpu 4` (later starts keep the
+  size; to resize, `colima stop` and start again with new flags). Colima's default VM
+  (2 CPUs, 2 GiB) kills image builds that compile a large package, with no clearer error
+  than the compiler exiting: one 120k-line generated Go SDK peaks at about 1.4 GB in a
+  single compiler process.
+- Keep `go` and `gopls` current: `go install golang.org/x/tools/gopls@latest` after each Go
+  upgrade, then `killall gopls`. gopls supports only the two most recent Go releases, and
+  an old one fails to type-check a module on a newer Go ("undefined" across an imported
+  package), so `gopls rename` refuses with "package has errors" while `go build` is clean.
 
 ## Claude Code
 
