@@ -22,7 +22,15 @@
 ## Claude Code
 
 - `claude/CLAUDE.md`: global instructions for every Claude Code session. It holds only
-  wiring and harness rules, and Imports the rest.
+  wiring and the harness rules every Bash call needs, and Imports the rest.
+- `claude/harness/`: the other harness rules, one file per job, each read when its
+  when-line in `CLAUDE.md` applies.
+- `claude/hooks/instruction_size.py`: a `SessionStart` hook that warns when a session's
+  instruction files near Claude Code's 150k-char cap; with directories as arguments, it
+  prints each one's total.
+- `claude/bin/agent_allowlist.py <repo>`: grants a repo the allow rules its agents need
+  to commit, open PRs and merge, in its `.claude/settings.local.json`.
+- Tests: `uvx pytest -q claude/tests`.
 
 The shared approach for all projects (vocabulary, Guides, Skills, Lessons) lives in
 [commons](https://github.com/samthorold/commons). Wiring:
@@ -34,17 +42,20 @@ ln -s ~/Projects/commons ~/.claude/commons
 for d in ~/.claude/commons/skills/*/; do ln -s "${d%/}" ~/.claude/skills/; done
 ```
 
-Hooks that belong to a Skill live in that Skill's `hooks/` directory in commons, linked
-into `~/.claude/hooks/` and registered in `~/.claude/settings.json` (not tracked):
+Hooks are linked into `~/.claude/hooks/` and registered in `~/.claude/settings.json`
+(not tracked). A hook that belongs to a Skill lives in that Skill's `hooks/` directory in
+commons; a harness hook lives in `claude/hooks/` here:
 
 ```sh
 mkdir -p ~/.claude/hooks
 ln -s ~/.claude/commons/skills/handoff/hooks/handoff-list.py ~/.claude/hooks/
+ln -s ~/Projects/dotfiles/claude/hooks/instruction_size.py ~/.claude/hooks/
 ```
 
 ```json
 "hooks": {
   "SessionStart": [
+    {"matcher": "startup|clear", "hooks": [{"type": "command", "command": "python3 ~/.claude/hooks/instruction_size.py --hook", "timeout": 10}]},
     {"matcher": "clear", "hooks": [{"type": "command", "command": "python3 ~/.claude/hooks/handoff-list.py", "timeout": 10}]}
   ]
 }
