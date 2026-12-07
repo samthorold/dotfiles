@@ -16,12 +16,6 @@ This file (`~/.claude/CLAUDE.md`) is a symlink into `~/Projects/dotfiles/claude/
 
 @~/.claude/commons/guides/project-knowledge.md
 
-## Python Guide
-
-Imported here for every session until Python projects Import it themselves.
-
-@~/.claude/commons/guides/python.md
-
 ## Portfolio (private)
 
 @~/Projects/portfolio/projects.md
